@@ -1,0 +1,29 @@
+name: 'AetheriusCore'
+version: '${project.version}'
+main: 'me.tony.aetheriuscore.AetheriusCorePlugin'
+api-version: '26.3'
+description: 'Aetherius Core: the Aetherius resource pack, skins for the Aetherius plugins, custom blocks and the custom blocks menu'
+commands:
+  aetherius:
+    description: 'Opens the custom blocks menu (/aetherius reload: reload config.yml and the resource pack)'
+    usage: '/aetherius [reload]'
+    aliases: [aethieus, cb, customblocks]  # aethieus: the old (misspelled) name keeps working
+    permission: 'aetherius.use'
+permissions:
+  aetherius.use:
+    description: 'Open the custom blocks menu and take items from it (also the Aetherius creative tab)'
+    default: true
+  aetherius.reload:
+    description: 'Reload config.yml and the resource pack with /aetherius reload'
+    default: op
+  # the old (misspelled) names, so permissions given before the rename keep working
+  aethieus.use:
+    description: 'Old name of aetherius.use'
+    default: false
+    children:
+      aetherius.use: true
+  aethieus.reload:
+    description: 'Old name of aetherius.reload'
+    default: false
+    children:
+      aetherius.reload: true

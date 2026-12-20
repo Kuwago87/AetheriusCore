@@ -1,0 +1,23 @@
+# Build output (rebuilt by mvn / gradlew / build_pack.py / the repack + merge scripts)
+**/build/
+**/target/
+**/.gradle/
+.tmp-gradle/
+*.bak
+*.bak-*
+*.tmp
+*.part
+
+# Affinity Photo master art - kept locally, the exported PNGs are in the repo
+*.afphoto
+resourcepack/Master Files/
+
+# Old, unused copies of the pack inside the mod folder (the pack lives in resourcepack/ now)
+mod/texture/
+mod/resourcepack/
+mod/build_pack.py
+
+# IDEs
+.idea/
+*.iml
+.vscode/

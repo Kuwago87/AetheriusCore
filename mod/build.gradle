@@ -1,0 +1,55 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = 'aetherius'
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// The Aetherius resource pack (built by build_pack.py) goes inside the mod, so players with the mod
+// have every texture without the server sending a pack. Run build_pack.py before building the mod.
+// (the pack folder has had a few names; the first one found is used)
+def packDir = file("../resourcepack/build/pack")
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	inputs.dir(packDir)
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+
+	from(packDir) {
+		include "assets/**"
+		exclude "assets/minecraft/**"
+	}
+	// changes to vanilla textures go in a built-in pack that loads on top (registered in AetheriusClient)
+	from(packDir) {
+		include "assets/minecraft/**"
+		into "resourcepacks/vanilla_reskins"
+	}
+	duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+	doFirst {
+		if (!new File(packDir, "assets").isDirectory()) {
+			throw new GradleException("No resource pack at ${packDir} - run build_pack.py in ../resourcepack first")
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}

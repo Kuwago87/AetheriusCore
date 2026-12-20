@@ -1,0 +1,355 @@
+# Aetherius Core - the optional core of the Aetherius plugins.
+
+# The Aetherius resource pack (all plugins' textures in one pack, made by build_pack.py).
+# While players get it, the other plugins switch on their skins (menu backgrounds, block models).
+# No pack (or no Aetherius Core) = every plugin keeps its vanilla look.
+resource-pack:
+  enabled: true
+  # true = Aetherius Core sends the pack to players (set it up below).
+  # false = players have the pack another way (the Aetherius mod, or their own resourcepacks folder);
+  #         the skins are on anyway.
+  #         (pack.zip can still be put in this folder: then only skins that are in it are used.)
+  send: false
+  # players running the Aetherius mod have the whole pack inside the mod: don't send it to them
+  skip-mod-users: true
+  # the pack file in this plugin's folder (plugins/AetheriusCore/pack.zip)
+  file: "pack.zip"
+  # Aetherius Core hosts the file itself on this port. Players download it from
+  # http://<public-address>:<port>/... so the port must be open like the game port.
+  port: 8163
+  # your server's IP or domain - what players type to join (blank = server-ip from server.properties)
+  public-address: ""
+  # OR host the pack yourself: a direct download link (then port/public-address aren't used).
+  # Set sha1 too, unless pack.zip above is the same file.
+  url: ""
+  sha1: ""
+  # true = players who decline the pack can't join (they'd see missing-texture boxes otherwise)
+  required: true
+  prompt: "Aetherius uses a resource pack for its custom blocks and menus."
+
+# Window title of /aetherius (/cb)
+title: "Custom Blocks"
+# Section names in the menu and the creative tab, by plugin name (any plugin with a customItems(Player) method shows up)
+labels:
+  AetheriusCore: "Aetherius Blocks"
+  EFF: "Energy Force Field"
+  RedstoneGenerator: "Redstone Generator"
+  The_Gate: "The Gate"
+
+# How far away custom blocks are drawn (1.0 = like other entities, roughly 64 blocks)
+view-range: 1.0
+
+# Block skins for the other plugins: a model from the pack drawn over their blocks (the block stays a
+# normal block, so the plugin works the same). Skins whose model isn't in the pack are skipped.
+# Every skin uses the model aetherius:<id> unless you set one here; enabled: false turns one off.
+skins:
+  dhd:            # The Gate - lecterns linked as a DHD
+    enabled: true
+  event_horizon:  # The Gate - the solid event horizon of open gates (drawn by The Gate itself)
+    enabled: true
+  event_horizon_kawoosh: # The Gate - the burst of water when a gate opens
+    enabled: true
+  # The Gate also uses event_horizon_form_1 .. event_horizon_form_5 (the horizon forming from the edge inward)
+  eff_lectern:    # Energy Force Field - force field lecterns
+    enabled: true
+  generator:      # Redstone Generator - Mk1 generators while off (generator_on while running)
+    enabled: true
+  transformer:    # Redstone Generator - transformers
+    enabled: true
+  generator_mk2:  # Redstone Generator - Mk2 generators (crying obsidian) while off (generator_mk2_on while running)
+    enabled: true
+  generator_prototype: # Redstone Generator - prototype generators (generator_prototype_on while running)
+    enabled: true
+  zpm_station:    # Redstone Generator - Ancient ZPM Power Stations while off (zpm_station_on while running)
+    enabled: true
+  zpm_station_on:
+    glow: 15
+  zpm_piston:     # ... its lift piston (retracted)
+    enabled: true
+    model: "aetherius:mk2_piston"
+  zpm_piston_base: # ... the lift piston while extended
+    enabled: true
+    model: "aetherius:mk2_piston_base"
+  zpm_piston_head: # ... and its piston head
+    enabled: true
+    model: "aetherius:mk2_piston_head"
+  ancient_control_panel: # Redstone Generator - control panels (lecterns)
+    enabled: true
+  orange_control_panel:
+    enabled: true
+  generator_on:         # a running Mk1 / Mk2: glow (0-15) = never drawn darker than this light level
+    glow: 15
+  generator_mk2_on:
+    glow: 15
+  generator_prototype_on:
+    glow: 15
+  # A skin "<id>_on" (a running generator) is off too when "<id>" is turned off here.
+
+# This plugin's own custom blocks. Each one is a real vanilla block ("base") with the model from the
+# resource pack drawn over it, so it keeps the base block's behaviour, sounds and hardness.
+#   name:      the item name
+#   base:      the vanilla block that is really placed
+#   model:     item model from the resource pack (assets/<namespace>/items/<path>.json), or none: the base
+#              block is placed as it is, only the item is named (slabs, stairs, walls whose vanilla
+#              texture the pack reskins - they keep their shapes, corners and connections)
+#   lit-model: lamps only (base REDSTONE_LAMP): model shown while powered - it also glows then.
+#              With a slab base it's a lamp slab: it glows while it gets redstone power, but only
+#              looks lit - no vanilla slab can be lit, so it gives no light to the blocks around it
+#   glow:      0-15, the block is never drawn darker than this light level (a magma block is 3).
+#              It's only how the block itself looks - it doesn't light up the blocks around it
+# Use /aetherius reload after changing this. Removing a block here removes its placed displays (the base blocks stay).
+blocks:
+  ancient_block:
+    name: "Ancient Block"
+    base: STONE
+    model: "aetherius:ancient_block"
+  computer_block:
+    name: "Computer Block"
+    base: IRON_BLOCK
+    model: "aetherius:computer_block"
+  lava_resin:
+    name: "Lava Resin"
+    base: RESIN_BRICKS
+    model: "aetherius:lava_resin"
+    glow: 3
+  lamp_block:
+    name: "Block Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_block"
+    lit-model: "aetherius:lamp_block_on"
+  lamp_clock:
+    name: "Clock Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_clock"
+    lit-model: "aetherius:lamp_clock_on"
+  lamp_fancy:
+    name: "Fancy Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_fancy"
+    lit-model: "aetherius:lamp_fancy_on"
+  lamp_medieval:
+    name: "Medieval Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_medieval"
+    lit-model: "aetherius:lamp_medieval_on"
+  lamp_metal:
+    name: "Metal Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_metal"
+    lit-model: "aetherius:lamp_metal_on"
+  lamp_modern:
+    name: "Modern Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_modern"
+    lit-model: "aetherius:lamp_modern_on"
+  lamp_simple:
+    name: "Simple Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_simple"
+    lit-model: "aetherius:lamp_simple_on"
+  lamp_block_slab:
+    name: "Block Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_block_slab"
+    lit-model: "aetherius:lamp_block_slab_on"
+  lamp_clock_slab:
+    name: "Clock Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_clock_slab"
+    lit-model: "aetherius:lamp_clock_slab_on"
+  lamp_fancy_slab:
+    name: "Fancy Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_fancy_slab"
+    lit-model: "aetherius:lamp_fancy_slab_on"
+  lamp_medieval_slab:
+    name: "Medieval Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_medieval_slab"
+    lit-model: "aetherius:lamp_medieval_slab_on"
+  lamp_metal_slab:
+    name: "Metal Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_metal_slab"
+    lit-model: "aetherius:lamp_metal_slab_on"
+  lamp_modern_slab:
+    name: "Modern Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_modern_slab"
+    lit-model: "aetherius:lamp_modern_slab_on"
+  lamp_simple_slab:
+    name: "Simple Lamp Slab"
+    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
+    model: "aetherius:lamp_simple_slab"
+    lit-model: "aetherius:lamp_simple_slab_on"
+  sky_block:
+    name: "Sky Block"
+    base: LIGHT_BLUE_CONCRETE
+    model: "aetherius:sky_block"
+    glow: 12  # clearly visible in the dark
+  carpet_block:
+    name: "Carpet Block"
+    base: WHITE_WOOL
+    model: "aetherius:carpet_block"
+  obsidian_machine:
+    name: "Obsidian Machine"
+    base: OBSIDIAN
+    model: "aetherius:obsidian_machine"
+  aetherius_deepslate:
+    name: "Deepslate"
+    base: POLISHED_DEEPSLATE
+    model: "aetherius:aetherius_deepslate"
+  aetherius_deepslate_bricks:
+    name: "Deepslate Bricks"
+    base: DEEPSLATE_BRICKS
+    model: "aetherius:aetherius_deepslate_bricks"
+  aetherius_deepslate_tiles:
+    name: "Deepslate Tiles"
+    base: DEEPSLATE_TILES
+    model: "aetherius:aetherius_deepslate_tiles"
+  aetherius_reinforced_deepslate:
+    name: "Reinforced Deepslate"
+    base: POLISHED_DEEPSLATE
+    model: "aetherius:aetherius_reinforced_deepslate"
+  aetherius_chiseled_quartz:
+    name: "Chiseled Quartz Block"
+    base: CHISELED_QUARTZ_BLOCK
+    model: "aetherius:aetherius_chiseled_quartz"
+  aetherius_quartz_block:
+    name: "Quartz Block"
+    base: QUARTZ_BLOCK
+    model: "aetherius:aetherius_quartz_block"
+  aetherius_quartz_bricks:
+    name: "Quartz Bricks"
+    base: QUARTZ_BRICKS
+    model: "aetherius:aetherius_quartz_bricks"
+  aetherius_quartz_pillar:
+    name: "Quartz Pillar"
+    base: QUARTZ_BRICKS
+    model: "aetherius:aetherius_quartz_pillar"
+  netherite_diamond_block:
+    name: "Netherite Diamond Block"
+    base: NETHERITE_BLOCK
+    model: "aetherius:netherite_diamond_block"
+  netherite_emerald_block:
+    name: "Netherite Emerald Block"
+    base: NETHERITE_BLOCK
+    model: "aetherius:netherite_emerald_block"
+  netherite_gold_block:
+    name: "Netherite Gold Block"
+    base: NETHERITE_BLOCK
+    model: "aetherius:netherite_gold_block"
+  netherite_iron_block:
+    name: "Netherite Iron Block"
+    base: NETHERITE_BLOCK
+    model: "aetherius:netherite_iron_block"
+  blue_plating:
+    name: "Blue Plating"
+    base: IRON_BLOCK
+    model: "aetherius:blue_plating"
+  blue_plating_2:
+    name: "Blue Plating 2"
+    base: IRON_BLOCK
+    model: "aetherius:blue_plating_2"
+  blue_plating_3:
+    name: "Blue Plating 3"
+    base: IRON_BLOCK
+    model: "aetherius:blue_plating_3"
+    glow: 3
+  orange_plating:
+    name: "Orange Plating"
+    base: IRON_BLOCK
+    model: "aetherius:orange_plating"
+  orange_plating_2:
+    name: "Orange Plating 2"
+    base: IRON_BLOCK
+    model: "aetherius:orange_plating_2"
+  orange_plating_3:
+    name: "Orange Plating 3"
+    base: IRON_BLOCK
+    model: "aetherius:orange_plating_3"
+    glow: 3
+  # Ancient nether bricks: drawn over real nether brick blocks, so players without the pack see nether
+  # bricks. Slabs, stairs and walls show the model for their current shape (aetherius:<id>/<state>).
+  ancient_nether_bricks:
+    name: "Ancient Nether Bricks"
+    base: NETHER_BRICKS
+    model: "aetherius:ancient_nether_bricks"
+  ancient_nether_brick_slab:
+    name: "Ancient Nether Brick Slab"
+    base: NETHER_BRICK_SLAB
+    model: "aetherius:ancient_nether_brick_slab"
+  ancient_nether_brick_stairs:
+    name: "Ancient Nether Brick Stairs"
+    base: NETHER_BRICK_STAIRS
+    model: "aetherius:ancient_nether_brick_stairs"
+  ancient_nether_brick_wall:
+    name: "Ancient Nether Brick Wall"
+    base: NETHER_BRICK_WALL
+    model: "aetherius:ancient_nether_brick_wall"
+  ancient_cracked_nether_bricks:
+    name: "Ancient Cracked Nether Bricks"
+    base: CRACKED_NETHER_BRICKS
+    model: "aetherius:ancient_cracked_nether_bricks"
+  ancient_cracked_nether_brick_slab:
+    name: "Ancient Cracked Nether Brick Slab"
+    base: NETHER_BRICK_SLAB
+    model: "aetherius:ancient_cracked_nether_brick_slab"
+  ancient_cracked_nether_brick_stairs:
+    name: "Ancient Cracked Nether Brick Stairs"
+    base: NETHER_BRICK_STAIRS
+    model: "aetherius:ancient_cracked_nether_brick_stairs"
+  ancient_cracked_nether_brick_wall:
+    name: "Ancient Cracked Nether Brick Wall"
+    base: NETHER_BRICK_WALL
+    model: "aetherius:ancient_cracked_nether_brick_wall"
+
+# Update check: Aetherius Core asks Modrinth (modrinth.com/mod/aetheriuscore) for a newer release for
+# Paper and this Minecraft version, at startup and every check-hours.
+#   mode: download = the new jar goes into plugins/update and is installed on the next restart
+#         notify   = only tell the console and ops (aetherius.reload) when they join
+#         off      = never check
+updates:
+  mode: download
+  check-hours: 6
+  project: "aetheriuscore"
+
+# Crafting recipes for the Aetherius plugins' items. A recipe whose plugin isn't installed is skipped,
+# and that plugin's items are then only given by its own command and the /aetherius menu.
+# Items: minecraft:<item> or <Plugin>:<id>. All recipes are shapeless (any place in the grid).
+# Upgraded generators keep their fuel and zone radius (up to the new tier's limit).
+# A prototype in the repair recipe comes out one oxidation stage (25% wear) better.
+recipes:
+  prototype_generator:
+    enabled: true
+    ingredients: ["minecraft:copper_ingot", "minecraft:copper_ingot", "minecraft:copper_ingot",
+                  "minecraft:copper_ingot", "minecraft:redstone", "minecraft:redstone",
+                  "minecraft:amethyst_shard", "minecraft:amethyst_shard", "minecraft:furnace"]
+    result: "RedstoneGenerator:prototype_generator"
+  prototype_generator_repair:
+    enabled: true
+    ingredients: ["RedstoneGenerator:prototype_generator", "minecraft:copper_ingot", "minecraft:copper_ingot",
+                  "minecraft:honeycomb", "minecraft:amethyst_shard"]
+    result: "RedstoneGenerator:prototype_generator"
+  generator:
+    enabled: true
+    ingredients: ["RedstoneGenerator:prototype_generator", "minecraft:redstone_block", "minecraft:redstone_block",
+                  "minecraft:redstone_block", "minecraft:redstone_block", "minecraft:amethyst_block",
+                  "minecraft:amethyst_block", "minecraft:amethyst_block", "minecraft:netherite_ingot"]
+    result: "RedstoneGenerator:generator"
+  generator_mk2:
+    enabled: true
+    ingredients: ["RedstoneGenerator:generator", "minecraft:nether_star", "minecraft:crying_obsidian",
+                  "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:crying_obsidian",
+                  "minecraft:redstone_block", "minecraft:redstone_block", "minecraft:redstone_block"]
+    result: "RedstoneGenerator:generator_mk2"
+  zpm_station:    # the Ancient ZPM Power Station - its recipe is still the old Mk2's (to be reworked)
+    enabled: true
+    ingredients: ["RedstoneGenerator:generator", "minecraft:sticky_piston"]
+    result: "RedstoneGenerator:zpm_station"
+  transformer:
+    enabled: true
+    ingredients: ["minecraft:copper_ingot", "minecraft:copper_ingot", "minecraft:copper_ingot",
+                  "minecraft:copper_ingot", "minecraft:redstone", "minecraft:redstone", "minecraft:redstone",
+                  "minecraft:gilded_blackstone", "minecraft:lightning_rod"]
+    result: "RedstoneGenerator:transformer"

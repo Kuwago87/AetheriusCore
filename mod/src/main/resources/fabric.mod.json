@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "aetherius",
+	"version": "${version}",
+	"name": "Aetherius Core",
+	"description": "The client side of Aetherius Core: creative tabs with the custom blocks and tools of the server's Aetherius plugins (Aetherius Core, Energy Force Field, Redstone Generator, The Gate), and the Aetherius resource pack built in.",
+	"authors": ["Tony"],
+	"license": "All-Rights-Reserved",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["me.tony.aetherius.AetheriusClient", "me.tony.aetherius.VanillaReskins", "me.tony.aetherius.UpdateNotice"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
