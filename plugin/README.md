@@ -27,8 +27,10 @@ Version **2.1.0**, Paper / Paper API **26.3**. This was called CustomBlocks befo
 
 ## Setup
 
-1. Put `AetheriusCore.jar` in `plugins` and start the server once.
-2. Build the pack: run `python build_pack.py` in `../resourcepack`, then copy
+1. Put the combined `AetheriusCore-<version>.jar` in `plugins` and start the server once. It writes
+   `plugins\AetheriusCore\pack.zip` from the pack inside the jar by itself (`resource-pack.from-jar`, on by
+   default), and rewrites it when the jar changes. With the plugin-only `target\AetheriusCore.jar` or
+   `from-jar: false`, build the pack yourself: run `python build_pack.py` in `../resourcepack`, then copy
    `build\pack.zip` to `plugins\AetheriusCore\pack.zip`.
 3. In `plugins\AetheriusCore\config.yml`, set `resource-pack.public-address` to your server's IP or
    domain (what players type to join). Open port `8163` (`resource-pack.port`) the same way as the game

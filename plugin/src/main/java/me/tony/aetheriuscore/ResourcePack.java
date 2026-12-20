@@ -9,22 +9,28 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerRegisterChannelEvent;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
 
 /**
  * The Aetherius resource pack: every plugin's textures in one pack (built by build_pack.py), sent to each
@@ -34,6 +40,9 @@ import java.util.zip.ZipFile;
  * While the pack is active, the plugins switch on their skins (menu backgrounds, block models) - they
  * ask through {@link AetheriusCorePlugin#resourcePackActive()}. Without Aetherius Core, or with the pack
  * turned off, everything keeps its vanilla look.
+ * <p>
+ * The combined Aetherius Core jar (plugin + Fabric mod) carries the whole pack in its mod half, so with
+ * resource-pack.from-jar (default) pack.zip is written from the jar itself - nothing to download or copy.
  */
 public final class ResourcePack implements Listener {
 
@@ -68,6 +77,7 @@ public final class ResourcePack implements Listener {
             return;
         }
         File file = new File(plugin.getDataFolder(), plugin.getConfig().getString("resource-pack.file", "pack.zip"));
+        writePackFromJar(file);
         if (file.isFile()) {
             try {
                 bytes = Files.readAllBytes(file.toPath());
@@ -103,8 +113,8 @@ public final class ResourcePack implements Listener {
         }
         if (bytes == null) {
             plugin.getLogger().warning("No resource pack: put the pack from build_pack.py at " + file
-                    + " (or set resource-pack.url, or resource-pack.send: false if players install the pack themselves)."
-                    + " Skins stay off until then.");
+                    + " (or use the combined Aetherius Core jar, which makes it itself, or set resource-pack.url,"
+                    + " or resource-pack.send: false if players install the pack themselves). Skins stay off until then.");
             return;
         }
         String address = plugin.getConfig().getString("resource-pack.public-address", "").trim();
@@ -144,6 +154,81 @@ public final class ResourcePack implements Listener {
                     + " - is the port in use or blocked? Skins stay off.", ex);
             server = null;
         }
+    }
+
+    /** Where the mod keeps the vanilla reskins (assets/minecraft) in the jar; in pack.zip they're plain assets/minecraft. */
+    private static final String RESKINS = "resourcepacks/vanilla_reskins/";
+    /** A fixed date on every zip entry, so the same jar always makes the same pack.zip (same SHA-1). */
+    private static final LocalDateTime ENTRY_TIME = LocalDateTime.of(2020, 1, 1, 0, 0);
+
+    /**
+     * Writes pack.zip from this plugin's own jar when it's missing or was made from another jar (a
+     * "&lt;file&gt;.source" note next to it says which). A pack.zip found there the first time is kept as
+     * "&lt;file&gt;.bak-before-from-jar". Does nothing with resource-pack.from-jar: false, or for a plugin-only
+     * jar that has no pack inside.
+     */
+    private void writePackFromJar(File file) {
+        if (!plugin.getConfig().getBoolean("resource-pack.from-jar", true)) return;
+        File jar = plugin.jarFile();
+        File note = new File(file.getParentFile(), file.getName() + ".source");
+        String source = jar.getName() + " " + plugin.getPluginMeta().getVersion() + " " + jar.length() + " " + jar.lastModified();
+        try {
+            if (file.isFile() && note.isFile() && Files.readString(note.toPath()).trim().equals(source)) return;
+            byte[] zip = packFromJar(jar);
+            if (zip == null) return; // the plugin-only jar: the pack comes from build_pack.py instead
+            Files.createDirectories(file.getParentFile().toPath());
+            if (file.isFile() && !note.isFile()) {
+                File backup = new File(file.getParentFile(), file.getName() + ".bak-before-from-jar");
+                if (!backup.exists()) Files.copy(file.toPath(), backup.toPath());
+            }
+            File tmp = new File(file.getParentFile(), file.getName() + ".tmp");
+            Files.write(tmp.toPath(), zip);
+            Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            Files.writeString(note.toPath(), source + System.lineSeparator());
+            plugin.getLogger().info("Wrote the resource pack from the plugin jar: " + file + " (" + (zip.length / 1024) + " KB)");
+        } catch (IOException ex) {
+            plugin.getLogger().log(Level.WARNING, "Could not write the resource pack from the plugin jar", ex);
+        }
+    }
+
+    /** The pack inside the combined jar as pack.zip bytes, or null when the jar has no pack. */
+    static byte[] packFromJar(File jar) throws IOException {
+        Map<String, byte[]> files = new TreeMap<>();
+        String mcmeta = null;
+        try (ZipFile zip = new ZipFile(jar)) {
+            Enumeration<? extends ZipEntry> entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry e = entries.nextElement();
+                String name = e.getName();
+                if (e.isDirectory()) continue;
+                if (name.startsWith(RESKINS + "assets/")) {
+                    files.put(name.substring(RESKINS.length()), zip.getInputStream(e).readAllBytes());
+                } else if (name.startsWith("assets/")) {
+                    files.put(name, zip.getInputStream(e).readAllBytes());
+                } else if (name.equals(RESKINS + "pack.mcmeta")) {
+                    mcmeta = new String(zip.getInputStream(e).readAllBytes(), StandardCharsets.UTF_8);
+                }
+            }
+        }
+        boolean hasPack = files.keySet().stream().anyMatch(n -> n.startsWith("assets/aetherius/items/"));
+        if (!hasPack || mcmeta == null) return null;
+        // same pack format as the mod's built-in pack, with the Aetherius name
+        mcmeta = mcmeta.replaceFirst("\"description\"\\s*:\\s*\"[^\"]*\"", "\"description\": \"Aetherius\"");
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(out)) {
+            put(zip, "pack.mcmeta", mcmeta.getBytes(StandardCharsets.UTF_8));
+            for (Map.Entry<String, byte[]> f : files.entrySet()) put(zip, f.getKey(), f.getValue());
+        }
+        return out.toByteArray();
+    }
+
+    private static void put(ZipOutputStream zip, String name, byte[] data) throws IOException {
+        ZipEntry e = new ZipEntry(name);
+        e.setTimeLocal(ENTRY_TIME);
+        zip.putNextEntry(e);
+        zip.write(data);
+        zip.closeEntry();
     }
 
     public void stop() {

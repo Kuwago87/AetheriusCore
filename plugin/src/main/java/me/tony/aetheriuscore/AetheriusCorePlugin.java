@@ -268,6 +268,11 @@ public final class AetheriusCorePlugin extends JavaPlugin {
         if (updates != null) updates.stop();
     }
 
+    /** This plugin's jar file (the combined jar carries the resource pack - see ResourcePack). */
+    public java.io.File jarFile() {
+        return getFile();
+    }
+
     public CustomBlockManager blocks() {
         return blocks;
     }

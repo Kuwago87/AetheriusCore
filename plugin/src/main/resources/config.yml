@@ -14,6 +14,9 @@ resource-pack:
   skip-mod-users: true
   # the pack file in this plugin's folder (plugins/AetheriusCore/pack.zip)
   file: "pack.zip"
+  # true = the combined Aetherius Core jar writes pack.zip above from the pack inside it, whenever it's
+  #        missing or the jar was updated - nothing to download or copy. false = use your own pack.zip
+  from-jar: true
   # Aetherius Core hosts the file itself on this port. Players download it from
   # http://<public-address>:<port>/... so the port must be open like the game port.
   port: 8163
