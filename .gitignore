@@ -10,6 +10,7 @@
 
 # Affinity Photo master art - kept locally, the exported PNGs are in the repo
 *.afphoto
+*~lock~
 resourcepack/Master Files/
 
 # Old, unused copies of the pack inside the mod folder (the pack lives in resourcepack/ now)
