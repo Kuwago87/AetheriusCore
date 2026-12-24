@@ -9,7 +9,7 @@ plugins/AetheriusCore/pack.zip on the server and run /aetherius reload: Aetheriu
 every player and switches the plugins' skins on.
 
 What's in it:
-  - Aetherius Core blocks: lamps (off + lit), lamp slabs and the ancient block
+  - Aetherius Core blocks: lamps (off + lit) and the ancient block
   - The Gate's event horizon (texture/block/the_gate/event_horizon.png: a square picture of the round
     horizon, transparent outside the circle; may be an animation strip with a .mcmeta)
   - block skins: The Gate's DHD, EFF's lectern, the Redstone Generator's generator, Mk2 (generator +
@@ -51,6 +51,10 @@ BLOCKS = {
     "lamp_metal": "lamps/redstone_lamp_metal.png",
     "lamp_modern": "lamps/redstone_lamp_modern.png",
     "lamp_simple": "lamps/redstone_lamp_Simple.png",
+    "lamp_ancient_bronze": "lamps/ancient_bronze_lamp.png",
+    "lamp_ancient_chevron": "lamps/ancient_chevron_lamp.png",
+    "lamp_ancient_teal": "lamps/ancient_teal_lamp.png",
+    "lamp_ancient_copper": "lamps/ancient_copper_lamp.png",
     "sky_block": "Sky_block.png",
     "carpet_block": "carpet.png",
     "obsidian_machine": "obsidian_machine.png",
@@ -264,20 +268,6 @@ def shaped_model(name: str, tex: str, boxes: list) -> str:
     return model
 
 
-def lamp_slabs() -> None:
-    """Lamp slabs: aetherius:<lamp>_slab and <lamp>_slab_on (+ /bottom, /top, /double), cut from each lamp's
-    off and lit textures (copied by core_blocks). Aetherius Core places a real slab, switches to the _on
-    model while it's powered and puts an invisible light block next to it."""
-    for lamp in (b for b in BLOCKS if b.startswith("lamp_")):
-        if not (BLOCK / BLOCKS[lamp]).exists():
-            continue  # core_blocks already noted it
-        for suffix, tex_name in (("", lamp), ("_on", f"{lamp}_on")):
-            name, tex = f"{lamp}_slab{suffix}", f"aetherius:block/{tex_name}"
-            shaped_model(name, tex, SLAB_BOTTOM)
-            for state, boxes in (("bottom", SLAB_BOTTOM), ("top", SLAB_TOP), ("double", FULL)):
-                shaped_model(f"{name}/{state}", tex, boxes)
-
-
 def shaped_blocks() -> None:
     """Every state of each custom slab/stairs/wall: aetherius:<id>/<state>, plus aetherius:<id> for the item.
     The <state> names must match CustomBlockManager.stateKey in Aetherius Core."""
@@ -400,8 +390,9 @@ def sides(tex: str, uv: list, rotation: int = 0) -> dict:
 
 
 def zpm_station_skins(folder: Path) -> None:
-    """The Ancient ZPM Power Station: zpm_dark_top/side/bottom.png while off, zpm_on_*.png while running."""
-    for name, prefix in (("zpm_station", "zpm_dark_"), ("zpm_station_on", "zpm_on_")):
+    """The ZPM block: zpm_dark_top/side/bottom.png while off, zpm_on_*.png while running,
+    zpm_depleted_*.png once its charge is gone."""
+    for name, prefix in (("zpm_station", "zpm_dark_"), ("zpm_station_on", "zpm_on_"), ("zpm_depleted", "zpm_depleted_")):
         files = {p: folder / f"{prefix}{p}.png" for p in ("top", "side", "bottom")}
         missing = [f.name for f in files.values() if not f.exists()]
         if missing:
@@ -622,7 +613,6 @@ def main() -> None:
     lectern_skins()
     generator_skins()
     shaped_blocks()
-    lamp_slabs()
     menu_icons()
     event_horizon()
     kawoosh()

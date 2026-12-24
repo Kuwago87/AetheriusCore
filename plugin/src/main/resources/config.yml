@@ -63,11 +63,13 @@ skins:
     enabled: true
   generator_prototype: # Redstone Generator - prototype generators (generator_prototype_on while running)
     enabled: true
-  zpm_station:    # Redstone Generator - Ancient ZPM Power Stations while off (zpm_station_on while running)
+  zpm_station:    # Redstone Generator - ZPM blocks (zpm_station_on while they run a station)
+    enabled: true
+  zpm_depleted:   # ... with no charge left
     enabled: true
   zpm_station_on:
     glow: 15
-  zpm_piston:     # ... its lift piston (retracted)
+  zpm_piston:     # ... the Ancient ZPM Power Station: its piston (retracted)
     enabled: true
     model: "aetherius:mk2_piston"
   zpm_piston_base: # ... the lift piston while extended
@@ -150,41 +152,26 @@ blocks:
     base: REDSTONE_LAMP
     model: "aetherius:lamp_simple"
     lit-model: "aetherius:lamp_simple_on"
-  lamp_block_slab:
-    name: "Block Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_block_slab"
-    lit-model: "aetherius:lamp_block_slab_on"
-  lamp_clock_slab:
-    name: "Clock Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_clock_slab"
-    lit-model: "aetherius:lamp_clock_slab_on"
-  lamp_fancy_slab:
-    name: "Fancy Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_fancy_slab"
-    lit-model: "aetherius:lamp_fancy_slab_on"
-  lamp_medieval_slab:
-    name: "Medieval Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_medieval_slab"
-    lit-model: "aetherius:lamp_medieval_slab_on"
-  lamp_metal_slab:
-    name: "Metal Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_metal_slab"
-    lit-model: "aetherius:lamp_metal_slab_on"
-  lamp_modern_slab:
-    name: "Modern Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_modern_slab"
-    lit-model: "aetherius:lamp_modern_slab_on"
-  lamp_simple_slab:
-    name: "Simple Lamp Slab"
-    base: CRIMSON_SLAB  # not flammable, drops by hand like a lamp
-    model: "aetherius:lamp_simple_slab"
-    lit-model: "aetherius:lamp_simple_slab_on"
+  lamp_ancient_bronze:
+    name: "Ancient Bronze Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_ancient_bronze"
+    lit-model: "aetherius:lamp_ancient_bronze_on"
+  lamp_ancient_chevron:
+    name: "Ancient Chevron Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_ancient_chevron"
+    lit-model: "aetherius:lamp_ancient_chevron_on"
+  lamp_ancient_teal:
+    name: "Ancient Teal Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_ancient_teal"
+    lit-model: "aetherius:lamp_ancient_teal_on"
+  lamp_ancient_copper:
+    name: "Ancient Copper Lamp"
+    base: REDSTONE_LAMP
+    model: "aetherius:lamp_ancient_copper"
+    lit-model: "aetherius:lamp_ancient_copper_on"
   sky_block:
     name: "Sky Block"
     base: LIGHT_BLUE_CONCRETE
@@ -346,9 +333,11 @@ recipes:
                   "minecraft:crying_obsidian", "minecraft:crying_obsidian", "minecraft:crying_obsidian",
                   "minecraft:redstone_block", "minecraft:redstone_block", "minecraft:redstone_block"]
     result: "RedstoneGenerator:generator_mk2"
-  zpm_station:    # the Ancient ZPM Power Station - its recipe is still the old Mk2's (to be reworked)
+  zpm_station:    # the Ancient ZPM Power Station: just the socket, its ZPM (RedstoneGenerator:zpm) is loot
     enabled: true
-    ingredients: ["RedstoneGenerator:generator", "minecraft:sticky_piston"]
+    ingredients: ["minecraft:sticky_piston", "minecraft:gilded_blackstone", "minecraft:gilded_blackstone",
+                  "minecraft:amethyst_block", "minecraft:amethyst_block", "minecraft:redstone_block",
+                  "minecraft:redstone_block", "minecraft:redstone_block", "minecraft:redstone_block"]
     result: "RedstoneGenerator:zpm_station"
   transformer:
     enabled: true

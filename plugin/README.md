@@ -16,14 +16,14 @@ that come next). Every plugin works on its own. With Aetherius Core installed:
   | `transformer` | Redstone Generator: transformers |
 
   The block underneath stays a normal block, so the plugin that owns it works exactly the same.
-- **Its own custom blocks:** 7 redstone lamps that glow when lit, the ancient block, the computer block
+- **Its own custom blocks:** 11 redstone lamps that glow when lit, the ancient block, the computer block
   and lava resin (with a faint glow like a magma block). Any block can get that with `glow: <0-15>` under
   `blocks.<id>` in `config.yml`: it's never drawn darker than that light level. It doesn't light up the
   blocks around it.
 - **One menu, `/aetherius` (`/cb`),** with the custom blocks and tools of every plugin. Players running the
   Aetherius Fabric mod get the same items in an **Aetherius** creative tab.
 
-Version **2.1.0**, Paper / Paper API **26.3**. This was called CustomBlocks before 2.0.0.
+Version **2.2.0**, Paper / Paper API **26.3**. This was called CustomBlocks before 2.0.0.
 
 ## Setup
 
@@ -51,7 +51,7 @@ After changing textures: run `build_pack.py` again, copy `pack.zip` again, and r
 startup and every `check-hours`, puts a newer release for Paper into `plugins/update/` under this jar's file
 name (SHA-512 checked, only from Modrinth's file server), and Paper installs it on the next restart.
 `notify` only tells the console and ops; `off` never checks. Anonymous bStats metrics:
-https://bstats.org/plugin/bukkit/Aetherius/36164 (opt out in `plugins/bStats/config.yml`).
+https://bstats.org/plugin/bukkit/Aethreius/36164 (opt out in `plugins/bStats/config.yml`).
 
 ## Commands and permissions
 

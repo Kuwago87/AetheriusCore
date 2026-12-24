@@ -39,7 +39,7 @@ public final class AetheriusCorePlugin extends JavaPlugin {
     private final Map<Class<?>, Boolean> missing = new HashMap<>();
     private CustomBlockManager blocks;
     private TabSync tabSync;
-    /** bStats: https://bstats.org/plugin/bukkit/Aetherius/36164 (server owners can opt out in plugins/bStats/config.yml). */
+    /** bStats: https://bstats.org/plugin/bukkit/Aethreius/36164 (server owners can opt out in plugins/bStats/config.yml). */
     private static final int BSTATS_PLUGIN_ID = 36164;
     private static final String[] AETHERIUS_PLUGINS = {"EFF", "RedstoneGenerator", "The_Gate"};
     private ResourcePack pack;
@@ -56,6 +56,7 @@ public final class AetheriusCorePlugin extends JavaPlugin {
         pack.load();
         pack.register();
         getServer().getPluginManager().registerEvents(new MenuListener(this), this);
+        removeLampSlabs();
         addNewBlocks();
         blocks = new CustomBlockManager(this);
         blocks.load();
@@ -143,6 +144,28 @@ public final class AetheriusCorePlugin extends JavaPlugin {
             getLogger().log(java.util.logging.Level.WARNING, "Could not copy the settings from plugins/AethieusCore", ex);
         }
         reloadConfig();
+    }
+
+    /**
+     * The lamp slabs were removed (no vanilla slab can give light): an existing config.yml loses them too, as
+     * the pack no longer has their models. One that was given another model is kept.
+     */
+    private void removeLampSlabs() {
+        List<String> removed = removeLampSlabs(getConfig());
+        if (removed.isEmpty()) return;
+        saveConfig();
+        getLogger().info("Removed the lamp slabs from config.yml (placed ones become plain slabs): " + String.join(", ", removed));
+    }
+
+    static List<String> removeLampSlabs(org.bukkit.configuration.file.FileConfiguration config) {
+        List<String> removed = new java.util.ArrayList<>();
+        for (String lamp : List.of("block", "clock", "fancy", "medieval", "metal", "modern", "simple")) {
+            String id = "lamp_" + lamp + "_slab";
+            if (!("aetherius:" + id).equals(config.getString("blocks." + id + ".model"))) continue;
+            config.set("blocks." + id, null);
+            removed.add(id);
+        }
+        return removed;
     }
 
     /**
@@ -240,13 +263,31 @@ public final class AetheriusCorePlugin extends JavaPlugin {
             c.set("recipes.generator_mk2", null);
             changed = true;
         }
+        // the station is only the socket for a ZPM now, not a whole generator: it gets its new recipe
+        if (oldMk2.equals(c.getStringList("recipes.zpm_station.ingredients"))) {
+            boolean on = c.getBoolean("recipes.zpm_station.enabled", true);
+            c.set("recipes.zpm_station", null);
+            addDefaultRecipes(c);
+            c.set("recipes.zpm_station.enabled", on);
+            changed = true;
+        }
+        if (addDefaultRecipes(c)) changed = true;
+        if (changed) {
+            saveConfig();
+            getLogger().info("Recipes updated: new recipes were added, and the Ancient ZPM Power Station has its new one.");
+        }
+    }
+
+    /** Adds the default recipes this config doesn't have. True if there were any. */
+    private boolean addDefaultRecipes(org.bukkit.configuration.file.FileConfiguration c) {
+        boolean changed = false;
         try {
             org.bukkit.configuration.file.YamlConfiguration defaults = new org.bukkit.configuration.file.YamlConfiguration();
             defaults.loadFromString(String.join("\n", defaultRecipesSection()));
             org.bukkit.configuration.ConfigurationSection all = defaults.getConfigurationSection("recipes");
             if (all != null) {
                 for (String name : all.getKeys(false)) {
-                    if (c.isSet("recipes." + name)) continue;
+                    if (c.contains("recipes." + name, true)) continue;
                     c.createSection("recipes." + name, all.getConfigurationSection(name).getValues(false));
                     changed = true;
                 }
@@ -254,11 +295,7 @@ public final class AetheriusCorePlugin extends JavaPlugin {
         } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException ex) {
             getLogger().log(java.util.logging.Level.WARNING, "Could not read the default recipes", ex);
         }
-        if (changed) {
-            saveConfig();
-            getLogger().info("Recipes updated: the old Mk2 recipe is now the Ancient ZPM Power Station's (zpm_station), "
-                    + "and the new generator recipes were added.");
-        }
+        return changed;
     }
 
     @Override
